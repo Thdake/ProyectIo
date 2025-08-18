@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OptiSolve Pro - Software de Programación Lineal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-out;
+        }
+        
+        .animate-slide-up {
+            animation: slideUp 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        @keyframes slideUp {
+            from { 
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .pulse-ring {
+            animation: pulse-ring 1.25s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+        
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(.33);
+            }
+            80%, 100% {
+                opacity: 0;
+            }
+        }
+        
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        
+        @keyframes floating {
+            0%, 100% { transform: translate(0, 0px); }
+            50% { transform: translate(0, -10px); }
+        }
+        
+        .matrix-bg {
+            background-image: 
+                radial-gradient(circle at 25% 25%, #667eea 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, #764ba2 0%, transparent 50%);
+            background-size: 100px 100px;
+            background-position: 0 0, 50px 50px;
+        }
+        
+        .method-card {
+            background: linear-gradient(145deg, #ffffff, #f3f4f6);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .method-card.selected {
+            background: linear-gradient(145deg, #ddd6fe, #c7d2fe);
+            border: 2px solid #8b5cf6;
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+        
+        .table-modern {
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .table-modern th {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.05em;
+        }
+        
+        .table-modern tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        
+        .table-modern tbody tr:hover {
+            background: linear-gradient(90deg, #e0e7ff, #f3e8ff);
+            transform: scale(1.01);
+            transition: all 0.2s ease;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            height: 3px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="fixed inset-0 z-50 flex items-center justify-center gradient-bg">
+        <div class="text-center">
+            <div class="relative">
+                <div class="w-20 h-20 border-4 border-white border-opacity-30 rounded-full"></div>
+                <div class="absolute top-0 left-0 w-20 h-20 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+            </div>
+            <h2 class="text-white text-2xl font-bold mt-4">OptiSolve Pro</h2>
+            <p class="text-white/80 mt-2">Cargando sistema de optimización...</p>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div id="main-content" class="hidden min-h-screen">
+        <!-- Navigation Header -->
+        <nav class="glass sticky top-0 z-40 border-b border-white/20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-3">
+                        <div class="p-2 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl">
+                            <i class="fas fa-chart-line text-white text-xl"></i>
+                        </div>
+                        <div>
+                            <h1 class="text-xl font-bold text-gray-900">OptiSolve Pro</h1>
+                            <p class="text-sm text-gray-600">Programación Lineal Avanzada</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button id="theme-toggle" class="p-2 rounded-lg hover:bg-white/20 transition-colors">
+                            <i class="fas fa-moon text-gray-700"></i>
+                        </button>
+                        <button id="help-btn" class="p-2 rounded-lg hover:bg-white/20 transition-colors">
+                            <i class="fas fa-question-circle text-gray-700"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <div class="matrix-bg py-12 relative overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                <div class="floating">
+                    <i class="fas fa-calculator text-6xl text-white/20 mb-6"></i>
+                </div>
+                <h2 class="text-4xl md:text-5xl font-bold text-black mb-4">
+                    Optimización Linear Inteligente
+                </h2>
+                <p class="text-xl text-black/80 max-w-2xl mx-auto">
+                    Resuelve problemas complejos de programación lineal con algoritmos avanzados y visualizaciones interactivas
+                </p>
+            </div>
+            <!-- Floating Elements -->
+            <div class="absolute top-20 left-10 w-4 h-4 bg-white/10 rounded-full animate-bounce"></div>
+            <div class="absolute top-40 right-20 w-6 h-6 bg-white/10 rounded-full animate-bounce" style="animation-delay: 0.5s;"></div>
+            <div class="absolute bottom-20 left-1/3 w-3 h-3 bg-white/10 rounded-full animate-bounce" style="animation-delay: 1s;"></div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 -mt-8 relative z-20">
+            
+            <!-- Configuration Panel -->
+            <div class="bg-white rounded-3xl shadow-2xl p-8 mb-8 animate-slide-up">
+                <div class="flex items-center mb-8">
+                    <div class="p-3 bg-blue-100 rounded-xl mr-4">
+                        <i class="fas fa-cogs text-blue-600 text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900">Configuración del Problema</h3>
+                        <p class="text-gray-600">Define los parámetros de tu problema de optimización</p>
+                    </div>
+                </div>
+
+                <form id="lp-form">
+                    <!-- Problem Configuration Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                        <div class="card-hover bg-gradient-to-br from-blue-50 to-indigo-100 rounded-2xl p-6 border border-blue-200">
+                            <div class="flex items-center mb-4">
+                                <i class="fas fa-variable text-blue-600 text-lg mr-3"></i>
+                                <h4 class="font-semibold text-gray-800">Variables</h4>
+                            </div>
+                            <input type="number" id="num-variables" value="2" min="2" max="10" 
+                                   class="w-full rounded-xl border-2 border-blue-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-200 transition-all duration-300 p-4 text-lg font-semibold">
+                        </div>
+
+                        <div class="card-hover bg-gradient-to-br from-purple-50 to-violet-100 rounded-2xl p-6 border border-purple-200">
+                            <div class="flex items-center mb-4">
+                                <i class="fas fa-list-ol text-purple-600 text-lg mr-3"></i>
+                                <h4 class="font-semibold text-gray-800">Restricciones</h4>
+                            </div>
+                            <input type="number" id="num-constraints" value="2" min="1" max="10" 
+                                   class="w-full rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-200 transition-all duration-300 p-4 text-lg font-semibold">
+                        </div>
+
+                        <div class="card-hover bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl p-6 border border-green-200">
+                            <div class="flex items-center mb-4">
+                                <i class="fas fa-target text-green-600 text-lg mr-3"></i>
+                                <h4 class="font-semibold text-gray-800">Objetivo</h4>
+                            </div>
+                            <select id="problem-type" class="w-full rounded-xl border-2 border-green-200 focus:border-green-500 focus:ring-4 focus:ring-green-200 transition-all duration-300 p-4 text-lg font-semibold">
+                                <option value="maximize">🔺 Maximizar</option>
+                                <option value="minimize">🔻 Minimizar</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Objective Function -->
+                    <div class="mb-8">
+                        <div class="bg-gradient-to-r from-gray-900 to-gray-700 rounded-2xl p-6 mb-6">
+                            <div class="flex items-center text-white">
+                                <i class="fas fa-function text-2xl mr-4"></i>
+                                <div>
+                                    <h3 class="text-2xl font-bold">Función Objetivo</h3>
+                                    <p class="text-gray-300">Define los coeficientes de tu función a optimizar</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="objective-function-inputs" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                            <!-- Dynamic inputs will be generated here -->
+                        </div>
+                    </div>
+
+                    <!-- Constraints -->
+                    <div class="mb-8">
+                        <div class="bg-gradient-to-r from-indigo-900 to-purple-700 rounded-2xl p-6 mb-6">
+                            <div class="flex items-center text-white">
+                                <i class="fas fa-balance-scale text-2xl mr-4"></i>
+                                <div>
+                                    <h3 class="text-2xl font-bold">Restricciones del Sistema</h3>
+                                    <p class="text-gray-300">Establece las limitaciones de tu problema</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="constraints-inputs" class="space-y-6">
+                            <!-- Dynamic constraint inputs will be generated here -->
+                        </div>
+                    </div>
+
+                    <!-- Method Selection -->
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold text-gray-900 mb-6 flex items-center">
+                            <i class="fas fa-brain text-purple-600 mr-3"></i>
+                            Selección de Algoritmo
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="method-cards">
+                            <!-- Method cards will be generated dynamically -->
+                        </div>
+
+                        <div id="big-m-input-container" class="hidden mt-6">
+                            <div class="bg-amber-50 rounded-xl p-4 border-2 border-amber-200">
+                                <label class="block text-sm font-semibold text-amber-800 mb-2">
+                                    <i class="fas fa-infinity mr-2"></i>Valor de M (Big M):
+                                </label>
+                                <input type="number" id="m-value" value="1000" step="any" 
+                                       class="w-full rounded-lg border-2 border-amber-300 focus:border-amber-500 focus:ring-4 focus:ring-amber-200 transition-all duration-300 p-3">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                        <button type="submit" id="solve-btn" class="px-8 py-4 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center">
+                            <div id="solve-spinner" class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3"></div>
+                            <i id="solve-icon" class="fas fa-rocket mr-3"></i>
+                            <span id="submit-text">Resolver Problema</span>
+                        </button>
+                        
+                        <button type="button" id="example-btn" class="px-6 py-4 bg-gray-600 hover:bg-gray-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center">
+                            <i class="fas fa-lightbulb mr-2"></i>
+                            Cargar Ejemplo
+                        </button>
+                        
+                        <button type="button" id="clear-btn" class="px-6 py-4 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center">
+                            <i class="fas fa-trash-alt mr-2"></i>
+                            Limpiar Todo
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results" class="hidden animate-fade-in">
+                <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+                    <!-- Results Header -->
+                    <div class="bg-gradient-to-r from-emerald-600 to-teal-600 px-8 py-6">
+                        <div class="flex items-center">
+                            <div class="p-3 bg-white/20 rounded-xl mr-4">
+                                <i class="fas fa-chart-bar text-white text-2xl"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-3xl font-bold text-white">Resultados de Optimización</h2>
+                                <p class="text-emerald-100">Análisis completo de la solución óptima</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="p-8">
+                        <!-- Error Message -->
+                        <div id="error-message" class="hidden bg-red-50 border-l-4 border-red-500 text-red-700 p-6 rounded-xl mb-8 shadow-md">
+                            <div class="flex items-center">
+                                <i class="fas fa-exclamation-triangle text-2xl mr-4"></i>
+                                <div>
+                                    <h4 class="font-bold text-lg mb-2">Error en el Procesamiento</h4>
+                                    <p id="error-text" class="text-red-600"></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Graphical Results -->
+                        <div id="graphical-results" class="hidden">
+                            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                <div class="lg:col-span-2">
+                                    <div class="bg-gray-50 rounded-2xl p-6 border border-gray-200">
+                                        <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                                            <i class="fas fa-chart-area text-blue-600 mr-3"></i>
+                                            Región Factible
+                                        </h3>
+                                        <div class="relative rounded-xl overflow-hidden shadow-lg bg-white">
+                                            <img id="lp-graph-img" alt="Gráfico del problema" class="w-full h-auto">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div id="optimal-solution-graphical" class="bg-gradient-to-br from-green-50 to-emerald-100 rounded-2xl p-6 border-2 border-green-200 h-full">
+                                        <!-- Optimal solution will be shown here -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tableau Results -->
+                        <div id="tableau-results" class="hidden space-y-8">
+                            <!-- Tableau iterations will be generated here -->
+                        </div>
+
+                        <!-- Final Solution -->
+                        <div id="final-solution" class="hidden mt-8">
+                            <!-- Final solution will be shown here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div id="help-modal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="fixed inset-0 bg-black opacity-50"></div>
+            <div class="relative bg-white rounded-3xl max-w-2xl w-full p-8 shadow-2xl">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold text-gray-900">Guía de Uso</h3>
+                    <button id="close-help" class="p-2 hover:bg-gray-100 rounded-xl transition-colors">
+                        <i class="fas fa-times text-gray-500"></i>
+                    </button>
+                </div>
+                <div class="space-y-4 text-gray-600">
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-step-forward text-blue-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Paso 1: Configuración</h4>
+                            <p>Define el número de variables, restricciones y tipo de problema (maximizar/minimizar).</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-step-forward text-blue-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Paso 2: Función Objetivo</h4>
+                            <p>Ingresa los coeficientes de la función que deseas optimizar.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-step-forward text-blue-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Paso 3: Restricciones</h4>
+                            <p>Establece las restricciones del problema con sus coeficientes y operadores.</p>
+                        </div>
+                    </div>
+                    <div class="flex items-start space-x-3">
+                        <i class="fas fa-step-forward text-blue-600 mt-1"></i>
+                        <div>
+                            <h4 class="font-semibold text-gray-800">Paso 4: Método</h4>
+                            <p>Selecciona el algoritmo más apropiado para tu tipo de problema.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentTheme = 'light';
+        const form = document.getElementById('lp-form');
+        const numVariablesInput = document.getElementById('num-variables');
+        const numConstraintsInput = document.getElementById('num-constraints');
+        const objectiveFunctionContainer = document.getElementById('objective-function-inputs');
+        const constraintsContainer = document.getElementById('constraints-inputs');
+        const methodCardsContainer = document.getElementById('method-cards');
+        const resultsDiv = document.getElementById('results');
+        const errorMessageDiv = document.getElementById('error-message');
+        const errorText = document.getElementById('error-text');
+        const graphicalResultsDiv = document.getElementById('graphical-results');
+        const tableauResultsDiv = document.getElementById('tableau-results');
+        const finalSolutionDiv = document.getElementById('final-solution');
+        const bigMInputContainer = document.getElementById('big-m-input-container');
+        
+        // Method configurations
+        const methods = [
+            {
+                id: 'graphical',
+                name: 'Método Gráfico',
+                icon: 'fas fa-chart-line',
+                description: 'Visualización 2D de la región factible',
+                color: 'from-blue-500 to-cyan-500',
+                requirements: '2 variables únicamente'
+            },
+            {
+                id: 'simplex',
+                name: 'Simplex Básico',
+                icon: 'fas fa-table',
+                description: 'Algoritmo clásico para restricciones ≤',
+                color: 'from-green-500 to-emerald-500',
+                requirements: 'Solo restricciones ≤'
+            },
+            {
+                id: 'bigM',
+                name: 'Big M',
+                icon: 'fas fa-infinity',
+                description: 'Maneja todos los tipos de restricciones',
+                color: 'from-purple-500 to-violet-500',
+                requirements: 'Restricciones ≤, ≥, ='
+            },
+            {
+                id: 'twoPhase',
+                name: 'Dos Fases',
+                icon: 'fas fa-layer-group',
+                description: 'Alternativa robusta al Big M',
+                color: 'from-orange-500 to-red-500',
+                requirements: 'Restricciones ≥, ='
+            }
+        ];
+
+        // Initialize application
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+                generateMethodCards();
+                generateInputs();
+            }, 2000);
+        });
+
+        // Generate method selection cards
+        function generateMethodCards() {
+            methodCardsContainer.innerHTML = methods.map(method => `
+                <div class="method-card card-hover rounded-2xl p-6 cursor-pointer transition-all duration-300" data-method="${method.id}">
+                    <div class="text-center">
+                        <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-r ${method.color} rounded-2xl flex items-center justify-center">
+                            <i class="${method.icon} text-white text-2xl"></i>
+                        </div>
+                        <h4 class="font-bold text-gray-800 mb-2">${method.name}</h4>
+                        <p class="text-sm text-gray-600 mb-3">${method.description}</p>
+                        <div class="text-xs text-gray-500 bg-gray-100 rounded-lg p-2">
+                            ${method.requirements}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Add click handlers
+            document.querySelectorAll('.method-card').forEach(card => {
+                card.addEventListener('click', () => selectMethod(card.dataset.method));
+            });
+        }
+
+        // Select method
+        function selectMethod(methodId) {
+            document.querySelectorAll('.method-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            document.querySelector(`[data-method="${methodId}"]`).classList.add('selected');
+            
+            // Show/hide Big M input
+            if (methodId === 'bigM') {
+                bigMInputContainer.classList.remove('hidden');
+            } else {
+                bigMInputContainer.classList.add('hidden');
+            }
+        }
+
+        // Generate dynamic inputs
+        function generateInputs() {
+            const numVariables = parseInt(numVariablesInput.value);
+            const numConstraints = parseInt(numConstraintsInput.value);
+            
+            // Generate objective function inputs
+            objectiveFunctionContainer.innerHTML = '';
+            for (let i = 0; i < numVariables; i++) {
+                const div = document.createElement('div');
+                div.className = 'bg-white rounded-2xl p-6 border-2 border-gray-200 hover:border-blue-300 transition-all duration-300 card-hover';
+                div.innerHTML = `
+                    <div class="text-center">
+                        <div class="w-12 h-12 mx-auto mb-3 bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl flex items-center justify-center">
+                            <span class="text-white font-bold">x${i + 1}</span>
+                        </div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Coeficiente x${i + 1}</label>
+                        <input type="number" name="obj_coeff_${i}" value="0" step="any" 
+                               class="w-full rounded-xl border-2 border-gray-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-200 transition-all duration-300 p-3 text-center text-lg font-semibold">
+                    </div>
+                `;
+                objectiveFunctionContainer.appendChild(div);
+            }
+
+            // Generate constraint inputs
+            constraintsContainer.innerHTML = '';
+            for (let i = 0; i < numConstraints; i++) {
+                const constraintDiv = document.createElement('div');
+                constraintDiv.className = 'bg-white rounded-2xl shadow-lg border border-gray-200 p-6';
+                
+                let constraintHtml = `
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center">
+                            <div class="w-10 h-10 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-xl flex items-center justify-center mr-4">
+                                <span class="text-white font-bold">${i + 1}</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-gray-800">Restricción ${i + 1}</h4>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-6">
+                `;
+                
+                // Variable coefficients
+                for (let j = 0; j < numVariables; j++) {
+                    constraintHtml += `
+                        <div class="bg-gray-50 rounded-xl p-4 border border-gray-200 hover:border-indigo-300 transition-all duration-300">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">x${j + 1}</label>
+                            <input type="number" name="con_coeff_${i}_${j}" value="0" step="any" 
+                                   class="w-full rounded-lg border-2 border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 p-3 text-center font-semibold">
+                        </div>
+                    `;
+                }
+                
+                constraintHtml += `
+                    </div>
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center space-y-4 sm:space-y-0 sm:space-x-6 p-4 bg-gray-50 rounded-xl">
+                        <div class="flex-1">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Operador</label>
+                            <select name="con_op_${i}" class="w-full rounded-lg border-2 border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 p-3 bg-white font-semibold">
+                                <option value="<=">≤ (menor o igual)</option>
+                                <option value=">=">≥ (mayor o igual)</option>
+                                <option value="=">=  (igual)</option>
+                            </select>
+                        </div>
+                        <div class="flex-1">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Lado Derecho (RHS)</label>
+                            <input type="number" name="con_rhs_${i}" value="0" step="any" 
+                                   class="w-full rounded-lg border-2 border-gray-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 transition-all duration-300 p-3 text-center font-semibold">
+                        </div>
+                    </div>
+                `;
+                
+                constraintDiv.innerHTML = constraintHtml;
+                constraintsContainer.appendChild(constraintDiv);
+            }
+        }
+
+        // Utility functions
+        function showError(message) {
+            errorText.textContent = message;
+            errorMessageDiv.classList.remove('hidden');
+            resultsDiv.classList.remove('hidden');
+            resultsDiv.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function clearResults() {
+            resultsDiv.classList.add('hidden');
+            errorMessageDiv.classList.add('hidden');
+            graphicalResultsDiv.classList.add('hidden');
+            tableauResultsDiv.classList.add('hidden');
+            finalSolutionDiv.classList.add('hidden');
+            tableauResultsDiv.innerHTML = '';
+        }
+
+        function showLoading(show) {
+            const spinner = document.getElementById('solve-spinner');
+            const icon = document.getElementById('solve-icon');
+            const text = document.getElementById('submit-text');
+            const button = document.getElementById('solve-btn');
+            
+            if (show) {
+                spinner.classList.remove('hidden');
+                icon.classList.add('hidden');
+                text.textContent = 'Procesando...';
+                button.disabled = true;
+                button.classList.add('opacity-75', 'cursor-not-allowed');
+            } else {
+                spinner.classList.add('hidden');
+                icon.classList.remove('hidden');
+                text.textContent = 'Resolver Problema';
+                button.disabled = false;
+                button.classList.remove('opacity-75', 'cursor-not-allowed');
+            }
+        }
+
+        // Create iteration table with modern styling
+        function createIterationTable(iteration) {
+            const iterationDiv = document.createElement('div');
+            iterationDiv.className = 'bg-white rounded-2xl shadow-lg border border-gray-200 p-8 animate-fade-in';
+            
+            let phaseIndicator = '';
+            if (iteration.phase) {
+                const phaseColor = iteration.phase === 1 ? 'bg-orange-500' : 'bg-green-500';
+                phaseIndicator = `
+                    <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium text-white ${phaseColor} mr-4">
+                        <i class="fas fa-layer-group mr-2"></i>Fase ${iteration.phase}
+                    </div>
+                `;
+            }
+
+            let iterationInfo = '';
+            if (iteration.entering_variable && iteration.leaving_variable) {
+                iterationInfo = `
+                    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-green-50 rounded-xl p-4 border border-green-200">
+                            <div class="flex items-center">
+                                <i class="fas fa-arrow-right text-green-600 mr-2"></i>
+                                <div>
+                                    <p class="text-sm text-green-600 font-medium">Variable Entrante</p>
+                                    <p class="text-lg font-bold text-green-800">${iteration.entering_variable}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-red-50 rounded-xl p-4 border border-red-200">
+                            <div class="flex items-center">
+                                <i class="fas fa-arrow-left text-red-600 mr-2"></i>
+                                <div>
+                                    <p class="text-sm text-red-600 font-medium">Variable Saliente</p>
+                                    <p class="text-lg font-bold text-red-800">${iteration.leaving_variable}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+                            <div class="flex items-center">
+                                <i class="fas fa-crosshairs text-blue-600 mr-2"></i>
+                                <div>
+                                    <p class="text-sm text-blue-600 font-medium">Elemento Pivote</p>
+                                    <p class="text-lg font-bold text-blue-800">${iteration.pivot_element}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-purple-50 rounded-xl p-4 border border-purple-200">
+                            <div class="flex items-center">
+                                <i class="fas fa-calculator text-purple-600 mr-2"></i>
+                                <div>
+                                    <p class="text-sm text-purple-600 font-medium">Ratios</p>
+                                    <p class="text-xs font-medium text-purple-800">[${(iteration.ratios || []).join(', ')}]</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            iterationDiv.innerHTML = `
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center">
+                        <div class="w-12 h-12 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center mr-4">
+                            <i class="fas fa-table text-white text-lg"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900">${iteration.title}</h3>
+                            ${phaseIndicator}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="table-modern w-full shadow-lg">
+                        <thead>
+                            <tr>
+                                ${iteration.tableau[0].map(header => `
+                                    <th class="py-4 px-6 text-center font-bold tracking-wider">
+                                        ${header}
+                                    </th>
+                                `).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${iteration.tableau.slice(1).map((row, index) => `
+                                <tr class="hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 transition-all duration-200">
+                                    ${row.map((cell, cellIndex) => `
+                                        <td class="py-4 px-6 text-center ${cellIndex === 0 ? 'font-bold text-gray-900 bg-gray-50' : 'font-medium text-gray-700'} border-b border-gray-200">
+                                            ${typeof cell === 'number' ? parseFloat(cell).toFixed(3) : cell}
+                                        </td>
+                                    `).join('')}
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                ${iterationInfo}
+            `;
+            
+            return iterationDiv;
+        }
+
+        // Show final solution with enhanced styling
+        function showFinalSolution(solution, problemType) {
+            const variables = Object.entries(solution.all_variables || {})
+                .filter(([name]) => name.startsWith('x'))
+                .sort(([a], [b]) => {
+                    const numA = parseInt(a.substring(1));
+                    const numB = parseInt(b.substring(1));
+                    return numA - numB;
+                });
+
+            finalSolutionDiv.innerHTML = `
+                <div class="bg-gradient-to-br from-emerald-50 to-teal-100 rounded-3xl p-8 border-2 border-emerald-200 shadow-xl">
+                    <div class="flex items-center justify-center mb-8">
+                        <div class="w-16 h-16 bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full flex items-center justify-center mr-4">
+                            <i class="fas fa-trophy text-white text-2xl"></i>
+                        </div>
+                        <div class="text-center">
+                            <h3 class="text-3xl font-bold text-emerald-800">¡Solución Óptima Encontrada!</h3>
+                            <p class="text-emerald-600">El algoritmo ha convergido exitosamente</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div>
+                            <h4 class="text-xl font-bold text-emerald-700 mb-6 flex items-center">
+                                <i class="fas fa-list-ul mr-3"></i>Variables de Decisión
+                            </h4>
+                            <div class="space-y-4">
+                                ${variables.map(([name, value]) => `
+                                    <div class="bg-white rounded-xl p-4 shadow-md border border-emerald-200 flex justify-between items-center">
+                                        <span class="text-lg font-semibold text-gray-800">${name} =</span>
+                                        <span class="text-xl font-bold text-emerald-700">${parseFloat(value).toFixed(4)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <h4 class="text-xl font-bold text-emerald-700 mb-6 flex items-center">
+                                <i class="fas fa-bullseye mr-3"></i>Valor Óptimo
+                            </h4>
+                            <div class="bg-white rounded-xl p-8 shadow-md border border-emerald-200 text-center">
+                                <div class="text-4xl font-bold text-emerald-800 mb-2">
+                                    ${parseFloat(solution.value).toFixed(4)}
+                                </div>
+                                <p class="text-emerald-600 font-semibold">
+                                    ${problemType === 'maximize' ? 'Valor Máximo' : 'Valor Mínimo'} de la función objetivo
+                                </p>
+                                <div class="mt-4 inline-flex items-center px-4 py-2 bg-emerald-100 rounded-full">
+                                    <i class="fas fa-check-circle text-emerald-600 mr-2"></i>
+                                    <span class="text-emerald-800 font-semibold">Solución Óptima</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            finalSolutionDiv.classList.remove('hidden');
+        }
+
+        // Form submission handler
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            clearResults();
+            showLoading(true);
+
+            try {
+                const selectedMethod = document.querySelector('.method-card.selected');
+                if (!selectedMethod) {
+                    throw new Error('Por favor, selecciona un método de resolución.');
+                }
+
+                const numVariables = parseInt(numVariablesInput.value);
+                const numConstraints = parseInt(numConstraintsInput.value);
+                const problemType = document.getElementById('problem-type').value;
+                const method = selectedMethod.dataset.method;
+                const mValue = method === 'bigM' ? parseFloat(document.getElementById('m-value').value) : 1000;
+
+                // Validations
+                if (method === 'graphical' && numVariables !== 2) {
+                    throw new Error('El método gráfico solo es válido para problemas con exactamente 2 variables.');
+                }
+
+                if (numVariables > 10 || numConstraints > 10) {
+                    throw new Error('El número máximo de variables y restricciones es 10.');
+                }
+
+                // Collect objective function
+                const objectiveFunction = [];
+                for (let i = 0; i < numVariables; i++) {
+                    const input = document.querySelector(`input[name="obj_coeff_${i}"]`);
+                    if (!input) throw new Error(`No se pudo encontrar el coeficiente x${i + 1} de la función objetivo.`);
+                    objectiveFunction.push(parseFloat(input.value) || 0);
+                }
+
+                // Collect constraints
+                const constraints = [];
+                for (let i = 0; i < numConstraints; i++) {
+                    const coefficients = [];
+                    for (let j = 0; j < numVariables; j++) {
+                        const input = document.querySelector(`input[name="con_coeff_${i}_${j}"]`);
+                        if (!input) throw new Error(`No se pudo encontrar el coeficiente x${j + 1} de la restricción ${i + 1}.`);
+                        coefficients.push(parseFloat(input.value) || 0);
+                    }
+                    
+                    const operatorSelect = document.querySelector(`select[name="con_op_${i}"]`);
+                    const rhsInput = document.querySelector(`input[name="con_rhs_${i}"]`);
+                    
+                    if (!operatorSelect || !rhsInput) {
+                        throw new Error(`No se pudo encontrar el operador o RHS de la restricción ${i + 1}.`);
+                    }
+
+                    const rhs = parseFloat(rhsInput.value) || 0;
+                    
+                    if (rhs < 0) {
+                        throw new Error(`La restricción ${i + 1} tiene RHS negativo (${rhs}). Todas las RHS deben ser no negativas.`);
+                    }
+
+                    constraints.push({
+                        coefficients,
+                        operator: operatorSelect.value,
+                        rhs
+                    });
+                }
+
+                const payload = {
+                    problemType,
+                    objectiveFunction,
+                    constraints,
+                    method,
+                    mValue
+                };
+
+                // Send request to backend
+                const response = await fetch('/solve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Error desconocido del servidor.');
+                }
+
+                // Show results
+                resultsDiv.classList.remove('hidden');
+                resultsDiv.scrollIntoView({ behavior: 'smooth' });
+
+                if (result.type === 'graph') {
+                    // Graphical method results
+                    graphicalResultsDiv.classList.remove('hidden');
+                    document.getElementById('lp-graph-img').src = `data:image/png;base64,${result.graph_data}`;
+                    
+                    document.getElementById('optimal-solution-graphical').innerHTML = `
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center">
+                                <i class="fas fa-bullseye text-white text-2xl"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold text-green-800 mb-6">Solución Óptima</h4>
+                            <div class="space-y-4">
+                                <div class="bg-white rounded-xl p-4 border border-green-200">
+                                    <p class="text-sm text-green-600 font-medium">x₁</p>
+                                    <p class="text-2xl font-bold text-green-800">${parseFloat(result.optimalSolution.x1).toFixed(4)}</p>
+                                </div>
+                                <div class="bg-white rounded-xl p-4 border border-green-200">
+                                    <p class="text-sm text-green-600 font-medium">x₂</p>
+                                    <p class="text-2xl font-bold text-green-800">${parseFloat(result.optimalSolution.x2).toFixed(4)}</p>
+                                </div>
+                                <div class="bg-gradient-to-r from-green-100 to-emerald-100 rounded-xl p-4 border-2 border-green-300">
+                                    <p class="text-sm text-green-600 font-medium">Valor Óptimo</p>
+                                    <p class="text-3xl font-bold text-green-800">${parseFloat(result.optimalSolution.value).toFixed(4)}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else if (result.type === 'tableau') {
+                    // Tableau method results
+                    tableauResultsDiv.classList.remove('hidden');
+                    
+                    result.iterations.forEach((iteration, index) => {
+                        setTimeout(() => {
+                            const iterationElement = createIterationTable(iteration);
+                            tableauResultsDiv.appendChild(iterationElement);
+                        }, index * 300); // Staggered animation
+                    });
+
+                    // Show final solution
+                    if (result.optimalSolution) {
+                        setTimeout(() => {
+                            showFinalSolution(result.optimalSolution, problemType);
+                        }, result.iterations.length * 300 + 500);
+                    }
+                }
+
+            } catch (error) {
+                showError(error.message);
+                console.error('Error:', error);
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        // Event listeners
+        numVariablesInput.addEventListener('change', generateInputs);
+        numConstraintsInput.addEventListener('change', generateInputs);
+
+        // Example button
+        document.getElementById('example-btn').addEventListener('click', function() {
+            numVariablesInput.value = 2;
+            numConstraintsInput.value = 2;
+            document.getElementById('problem-type').value = 'maximize';
+            
+            generateInputs();
+            selectMethod('graphical');
+            
+            setTimeout(() => {
+                // Objective function: 3x1 + 2x2
+                document.querySelector('input[name="obj_coeff_0"]').value = 3;
+                document.querySelector('input[name="obj_coeff_1"]').value = 2;
+                
+                // Constraint 1: x1 + x2 <= 4
+                document.querySelector('input[name="con_coeff_0_0"]').value = 1;
+                document.querySelector('input[name="con_coeff_0_1"]').value = 1;
+                document.querySelector('select[name="con_op_0"]').value = '<=';
+                document.querySelector('input[name="con_rhs_0"]').value = 4;
+                
+                // Constraint 2: 2x1 + x2 <= 6
+                document.querySelector('input[name="con_coeff_1_0"]').value = 2;
+                document.querySelector('input[name="con_coeff_1_1"]').value = 1;
+                document.querySelector('select[name="con_op_1"]').value = '<=';
+                document.querySelector('input[name="con_rhs_1"]').value = 6;
+            }, 100);
+        });
+
+        // Clear button
+        document.getElementById('clear-btn').addEventListener('click', function() {
+            numVariablesInput.value = 2;
+            numConstraintsInput.value = 2;
+            document.getElementById('problem-type').value = 'maximize';
+            document.getElementById('m-value').value = 1000;
+            
+            generateInputs();
+            clearResults();
+            
+            // Clear method selection
+            document.querySelectorAll('.method-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            bigMInputContainer.classList.add('hidden');
+        });
+
+        // Help modal
+        document.getElementById('help-btn').addEventListener('click', () => {
+            document.getElementById('help-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('close-help').addEventListener('click', () => {
+            document.getElementById('help-modal').classList.add('hidden');
+        });
+
+        // Theme toggle (placeholder for future implementation)
+        document.getElementById('theme-toggle').addEventListener('click', function() {
+            // Theme toggle functionality can be implemented here
+            console.log('Theme toggle clicked');
+        });
+
+        // Initialize with graphical method selected by default
+        setTimeout(() => {
+            selectMethod('graphical');
+        }, 100);
+
+    </script>
+</body>
+</html>
